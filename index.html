@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VeilDraft — Fearless Draft Memory for Coaches</title>
+<style>
+:root{--bg:#0b1220;--card:#131e33;--line:#24365a;--ink:#e8eefc;--dim:#9db1d6;--blue:#2f9bff;--red:#ff5d6c;--gold:#ffc94d;--ok:#3ddc97}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:20px 24px 8px}h1{margin:0;font-size:30px}h1 span{color:var(--blue)}
+.sub{color:var(--dim);max-width:900px}.wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 24px 32px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{margin:0 0 10px;font-size:18px}.dim{color:var(--dim);font-size:14px}
+.bar{height:10px;background:#0a0f1c;border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--ok))}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+button{background:#1b2c4d;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer;font-size:15px}
+button:hover{border-color:var(--blue)}button:focus-visible{outline:3px solid var(--gold)}
+.champ{margin:4px}.champ small{color:var(--dim)}
+.pick-b{color:var(--blue);font-weight:700}.pick-r{color:var(--red);font-weight:700}
+.turn{font-size:20px;font-weight:800}.gold{color:var(--gold)}
+textarea{width:100%;background:#0a0f1c;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px}
+.winbar{height:16px;background:var(--red);border-radius:8px;overflow:hidden}.winbar i{display:block;height:100%;background:var(--blue)}
+code{color:var(--gold)} .tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:1px 9px;margin:2px;font-size:13px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+<h1>Veil<span>Draft</span> — Fearless Draft Memory for Coaches</h1>
+<p class="sub">Opponent tendencies with sample sizes, a Fearless-ready draft board, and recommendations
+that explain every point. Built for Cloud9 × JetBrains Category 2 (LoL Macro Scouting &amp; Draft Management).
+Demo scouting data is <b>synthetic and labelled</b>; GRID data is optional and can be imported.
+Champion names are text only — no Riot artwork or assets.</p>
+</header>
+<div class="wrap">
+<section class="card" aria-label="Scouting insights">
+<h2>🔍 Scouting memory — repeat tendencies</h2>
+<p class="dim" id="opp"></p>
+<div id="insights"></div>
+<h2 style="margin-top:18px">🧭 Macro context</h2>
+<div id="macro"></div>
+</section>
+
+<section class="card" aria-label="Draft board">
+<h2>♟️ Fearless draft board</h2>
+<p class="turn" id="turn"></p>
+<p class="dim" id="locked"></p>
+<div class="row"><span class="pick-b">Cloud9 (Blue)</span><span id="blue"></span></div>
+<div class="row"><span class="pick-r">Opponent (Red)</span><span id="red"></span></div>
+<div class="row"><span>Bans</span><span id="bans"></span></div>
+<p><b>Live draft win probability (Blue)</b> <span id="winpct" class="gold"></span></p>
+<div class="winbar"><i id="winbar" style="width:50%"></i></div>
+<p class="dim" id="windetail"></p>
+<h2 style="margin-top:16px">💡 Recommended / predicted next</h2>
+<div id="recs"></div>
+<p>
+<button id="nextgame">▶ Finish game → next Fearless game</button>
+<button id="reset">↺ Reset series</button>
+<button id="export">⬇ Export decision trace (JSON)</button>
+</p>
+<p class="dim">Trace hash <code id="hash"></code> — every move is recorded, so a coach can audit
+“why did we ban this?” after the series. Pool depth left:
+<span id="depth"></span></p>
+</section>
+
+<section class="card" aria-label="Champion pool">
+<h2>🎯 Available champions — click to apply the current turn</h2>
+<p class="dim">Fearless-locked, picked and banned champions disappear automatically.</p>
+<div id="pool"></div>
+</section>
+
+<section class="card" aria-label="Coach memory">
+<h2>🧠 Coach memory (persists across sessions)</h2>
+<p class="dim">The VeilMemory idea, rebuilt for draft prep: notes and tendencies you save here are
+recalled next session on this device (localStorage), with no account and no server.</p>
+<textarea id="note" rows="3" placeholder="e.g. Their Sejuani first-pick means bot-side pathing — ward river at 1:20"></textarea>
+<p><button id="savenote">Save to coach memory</button></p>
+<div id="notes"></div>
+</section>
+</div>
+<script src="draft.js"></script>
+<script>
+const V = window.VeilDraft;
+let state = V.newSeries();
+const $ = id => document.getElementById(id);
+$("opp").textContent = V.SAMPLE.opponent + " · " + V.SAMPLE.games + " games scouted";
+$("insights").innerHTML = V.insights().slice(0,8).map(i =>
+  `<div class="row"><span><b>${i.name}</b><br><span class="dim">${i.text}</span></span><span>${Math.round(i.presence*100)}% presence</span></div>
+   <div class="bar"><i style="width:${Math.round(i.presence*100)}%"></i></div>`).join("");
+$("macro").innerHTML = V.SAMPLE.macro.map(m =>
+  `<div class="row"><span><b>${m.label}</b><br><span class="dim">${m.note}</span></span><span>${Math.round(m.rate*100)}% (n=${m.n})</span></div>`).join("");
+function render(){
+  const turn = V.DRAFT_ORDER[state.step];
+  $("turn").textContent = turn
+    ? `Game ${state.game} · ${turn[0]==="B"?"Cloud9":"Opponent"} to ${turn[1]} (step ${state.step+1}/20)`
+    : `Game ${state.game} draft complete — start the next Fearless game`;
+  $("locked").textContent = state.lockedOut.length
+    ? "Fearless-locked from earlier games: " + state.lockedOut.join(", ") : "No Fearless locks yet (Game 1).";
+  $("blue").textContent = state.blue.join(", ") || "—";
+  $("red").textContent = state.red.join(", ") || "—";
+  $("bans").textContent = state.bans.join(", ") || "—";
+  const w = V.winProbability(state);
+  $("winpct").textContent = Math.round(w.blue*100) + "%";
+  $("winbar").style.width = Math.round(w.blue*100) + "%";
+  $("windetail").textContent = w.detail;
+  $("recs").innerHTML = V.recommend(state).map((r,i) =>
+    `<div class="row"><span><b>${i+1}. ${r.name}</b> <span class="dim">${r.roles.join("/")}</span><br><span class="dim">${r.why}</span></span><b class="gold">${r.score}</b></div>`).join("")
+    || '<p class="dim">Draft complete.</p>';
+  $("pool").innerHTML = V.available(state).map(c => {
+    const t = V.tendency(c.name);
+    return `<button class="champ" data-name="${c.name}">${c.name} <small>${c.roles.join("/")} · opp pick ${Math.round(t.pickRate*100)}%</small></button>`;
+  }).join("");
+  document.querySelectorAll(".champ").forEach(b => b.onclick = () => {
+    const r = V.applyMove(state, b.dataset.name);
+    if (!r.ok) alert(r.error); render();
+  });
+  $("hash").textContent = V.traceHash(state.traces);
+  $("depth").textContent = ["Top","Jungle","Mid","ADC","Support"]
+    .map(r => `${r} ${V.poolDepth(state,r)}`).join(" · ");
+}
+$("nextgame").onclick = () => { V.nextGame(state); render(); };
+$("reset").onclick = () => { state = V.newSeries(); render(); };
+$("export").onclick = () => {
+  const blob = new Blob([JSON.stringify({traces:state.traces,hash:V.traceHash(state.traces)},null,2)],{type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "veildraft-trace.json"; a.click();
+};
+function notes(){ try { return JSON.parse(localStorage.getItem("veildraft-notes")||"[]"); } catch(e){ return []; } }
+function renderNotes(){
+  $("notes").innerHTML = notes().map(n =>
+    `<div class="row"><span>${n.text.replace(/</g,"&lt;")}</span><span class="dim">${n.when}</span></div>`).join("")
+    || '<p class="dim">No saved notes yet.</p>';
+}
+$("savenote").onclick = () => {
+  const text = $("note").value.trim(); if (!text) return;
+  const all = notes(); all.unshift({text, when:new Date().toISOString().slice(0,10)});
+  localStorage.setItem("veildraft-notes", JSON.stringify(all.slice(0,50)));
+  $("note").value = ""; renderNotes();
+};
+render(); renderNotes();
+</script>
+</body>
+</html>
