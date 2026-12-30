@@ -1,0 +1,49 @@
+name: unzip-cloud9
+on:
+  push:
+    paths:
+      - 'cloud9-v2.zip'
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip and commit
+        run: |
+          python3 - <<'PY'
+          import zipfile, os, shutil, pathlib
+          z='cloud9-v2.zip'
+          tmp=pathlib.Path('_unzip_tmp')
+          if tmp.exists(): shutil.rmtree(tmp)
+          tmp.mkdir()
+          with zipfile.ZipFile(z) as zf:
+              zf.extractall(tmp)
+          entries=[p for p in tmp.iterdir() if p.name not in ('__MACOSX','.DS_Store')]
+          src_root=entries[0] if len(entries)==1 and entries[0].is_dir() else tmp
+          for root,dirs,files in os.walk(src_root):
+              rel_root=pathlib.Path(root).relative_to(src_root)
+              if '.idea' in rel_root.parts:
+                  continue
+              dirs[:]=[d for d in dirs if d not in ('__MACOSX','.idea','.git')]
+              for f in files:
+                  if f=='.DS_Store': continue
+                  src=pathlib.Path(root)/f
+                  rel=src.relative_to(src_root)
+                  if '.idea' in rel.parts: continue
+                  dst=pathlib.Path('.')/rel
+                  dst.parent.mkdir(parents=True,exist_ok=True)
+                  shutil.copy2(src,dst)
+                  print('copied',rel)
+          shutil.rmtree(tmp)
+          os.remove(z)
+          wf=pathlib.Path('.github/workflows/unzip.yml')
+          if wf.exists(): wf.unlink()
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Update Cloud9 to v2" || echo "nothing to commit"
+          git push
