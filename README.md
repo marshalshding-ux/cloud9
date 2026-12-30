@@ -56,9 +56,13 @@ node tests/draft.test.js      # core-logic tests
 
 ## JetBrains tools
 
-See [AI_SHOWCASE.md](AI_SHOWCASE.md) for the AI-powered workflow story
-(bonus prize) and which JetBrains tools were used for what.
-Project guidelines for Junie live in `.junie/guidelines.md`.
+IntelliJ IDEA Community Edition 2025.2.3 (free) was used to open this
+project, edit the recommendation tie-break in `draft.js`, add its test,
+and run the test suite in the IDE terminal — see
+[AI_SHOWCASE.md](AI_SHOWCASE.md) and `jetbrains-ide-session.png`.
+The generated `.idea/` folder is committed as evidence. Junie
+guidelines live in `.junie/guidelines.md` (Junie itself was not used;
+its authorization callback never completed).
 
 ## License
 

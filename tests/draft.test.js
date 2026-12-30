@@ -43,4 +43,12 @@ assert.strictEqual(V.recommend(s3)[0].name, "Sejuani");
 
 // Trace hash is stable
 assert.strictEqual(V.traceHash(s.traces), V.traceHash(s.traces));
+// Recommendation order is deterministic: score desc, then name asc on ties
+const ranked = V.recommend(V.newSeries(), V.SAMPLE, 30);
+for (let i = 1; i < ranked.length; i++) {
+  assert.ok(ranked[i - 1].score > ranked[i].score ||
+    (ranked[i - 1].score === ranked[i].score &&
+     ranked[i - 1].name.localeCompare(ranked[i].name) <= 0),
+    "deterministic tie-break at " + i);
+}
 console.log("all VeilDraft tests passed");

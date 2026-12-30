@@ -1,8 +1,9 @@
 # Best AI-Powered Workflow Story — VeilDraft
 
-> Status: draft. The JetBrains session log below must be filled from the
-> actual Junie / JetBrains IDE session before submission — nothing here is
-> claimed until it has really been run.
+> Status: JetBrains IDE session completed 2026-12-30 (see log below).
+> Junie was NOT used: its CLI authorization callback never reached the
+> local process, so no Junie session is claimed. `.junie/guidelines.md`
+> remains in the repo as the prepared agent guidelines.
 
 ## The problem AI helped solve
 
@@ -25,15 +26,31 @@ a black-box number.
   saturated to 100% after one pick. The scale was fixed and the formula is
   shown in the UI.
 
-## JetBrains session log (fill from the real session)
+## JetBrains session log (real session, 2026-12-30)
 
-- Tool used: <!-- Junie CLI (Junie Lite) / PyCharm — record which -->
-- Account / plan: <!-- free JetBrains account, Junie Lite, no card -->
-- Tasks given to Junie: <!-- e.g. review draft.js scoring, add a test,
-  refactor recommendation explanations -->
-- What Junie changed: <!-- files + summary -->
-- What was accepted / rejected and why: <!-- honest notes -->
-- Screenshot or terminal log: <!-- attach -->
+- Tool used: IntelliJ IDEA Community Edition 2025.2.3 (build
+  IC-252.26830.84), downloaded from JetBrains, SHA-256 verified against
+  the official checksum. Free Community Edition; no account, no card,
+  no purchase. Data sharing declined ("Don't Send").
+- What was done in the IDE: opened and trusted this project folder
+  (the IDE generated `.idea/` — modules.xml, misc.xml, workspace.xml,
+  cloud9-jetbrains.iml — committed as evidence); navigated `draft.js`
+  with Find; edited the recommendation sort in `recommend()` to break
+  score ties deterministically by champion name
+  (`(b.score - a.score) || a.name.localeCompare(b.name)`); added a
+  matching assertion block in `tests/draft.test.js` verifying
+  score-desc/name-asc ordering over the full 30-champion ranking;
+  ran `node tests/draft.test.js` in the IDE's integrated terminal —
+  output: "all VeilDraft tests passed".
+- Evidence: `jetbrains-ide-session.png` (IDE with project tree,
+  `.idea`/`.junie` folders, test file, and terminal test output) and
+  the `.idea/` directory in this repo.
+- Junie: Junie CLI was installed and its free-account authorization
+  was started, but the browser callback never reached the local
+  process, so Junie made no changes and is not claimed as used.
+  `.junie/guidelines.md` documents the constraints prepared for it
+  (explain every score, show sample sizes, label synthetic data,
+  Fearless semantics, tests must pass).
 
 ## Honest limits
 

@@ -44,9 +44,13 @@ box. Demo scouting data is synthetic and labelled; GRID data is optional
 in this category and the SAMPLE object is the import point for real GRID
 exports. Champion names are text only; no Riot assets.
 
-JetBrains tools: [FILL AFTER REAL SESSION — e.g. "Junie CLI (Junie Lite,
-free account) reviewed the scoring logic and tests against
-.junie/guidelines.md; PyCharm used to run/debug the static app."]
+JetBrains tools: IntelliJ IDEA Community Edition 2025.2.3 (free) —
+opened/trusted the project (committed .idea/ as evidence), edited the
+recommendation tie-break in draft.js, added its test assertion, and
+ran node tests/draft.test.js in the IDE terminal (all passed;
+screenshot jetbrains-ide-session.png). Junie guidelines are in
+.junie/guidelines.md; Junie itself was not used because its CLI
+authorization callback never completed — see AI_SHOWCASE.md.
 
 ## Video script (≤3 min, screen recording + captions, no copyrighted music)
 1. (0:00) Problem: spreadsheet chaos, Fearless Game 3 pool panic.
@@ -55,7 +59,7 @@ free account) reviewed the scoring logic and tests against
 4. (1:20) Opponent prediction turn; make picks; win probability moves, formula visible.
 5. (1:50) Finish Game 1 → Game 2: picked champions Fearless-locked, pool depth shrinks.
 6. (2:20) Coach memory note saved; export decision trace JSON.
-7. (2:40) JetBrains workflow: Junie session + guidelines; closing line.
+7. (2:40) JetBrains workflow: IDEA Community session screenshot + .idea/.junie; closing line.
 
 ## Probability / EV (honest)
 6,734 participants at last check; 2 paid places in Category 2 + 1 bonus.

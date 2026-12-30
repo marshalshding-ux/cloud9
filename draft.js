@@ -191,7 +191,7 @@
                  ", first-picked " + t.firstPicks + ")"];
       }
       return { name: c.name, roles: c.roles, score: score, why: parts.join("; ") };
-    }).sort(function (a, b) { return b.score - a.score; }).slice(0, limit || 5);
+    }).sort(function (a, b) { return (b.score - a.score) || a.name.localeCompare(b.name); }).slice(0, limit || 5);
   }
 
   /* Live draft win probability: logistic over explained components. */
